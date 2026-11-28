@@ -15,7 +15,9 @@
 <script>
 var APP = "https://script.google.com/a/macros/daegwang.hs.kr/s/AKfycbysnwSXo3puQ8Ir6MHgYO2Kk9ZCwEOD4s-CHvVr9gc7W5pvF5-sYtCtoDOKs7yMozAaBw/exec";
 // 아이폰 홈 화면 앱으로 열면 화면 아래쪽이 가려지므로, 탭을 위에 두는 화면으로 엽니다.
-if (window.navigator.standalone === true) APP += "?pwa=1";
+// 설치 파일로 만든 아이콘(clip=1)은 전체 화면으로 열리므로 해당하지 않습니다.
+var CLIP = /[?&]clip=1/.test(location.search);
+if (window.navigator.standalone === true && !CLIP) APP += "?pwa=1";
 var LOGIN = "https://accounts.google.com/AccountChooser?hd=daegwang.hs.kr&continue=" + encodeURIComponent(APP);
 // 메신저 안에서 열렸으면 휴대폰의 기본 브라우저(Safari, Chrome)로 넘깁니다. 넘어가지 못하면 안내 문구를 보여 줍니다.
 var UA = navigator.userAgent || "";
@@ -30,7 +32,7 @@ function hop() {
 // 홈 화면 아이콘으로 열었을 때는 안내 없이 바로 일정으로 넘어갑니다.
 var fromIcon = window.navigator.standalone === true ||
   (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
-  /[?&]go=1/.test(location.search);
+  /[?&]go=1/.test(location.search) || CLIP;
 // 처음 한 번만 계정 선택 화면을 거치고, 그다음부터는 바로 일정으로 갑니다.
 var known = false;
 try { known = localStorage.getItem("dg_ok") === "1"; } catch (e) {}

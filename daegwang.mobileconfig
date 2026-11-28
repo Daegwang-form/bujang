@@ -536,7 +536,7 @@ CX0kzMJsH54zDcwS+jlT5WxFR4IG/n8AAAD//+meAtYAAAAGSURBVAMAq7dZtEtsjHcA
 AAAASUVORK5CYII=
 </data>
 <key>Label</key><string>대광 일정표</string>
-<key>URL</key><string>https://script.google.com/a/macros/daegwang.hs.kr/s/AKfycbysnwSXo3puQ8Ir6MHgYO2Kk9ZCwEOD4s-CHvVr9gc7W5pvF5-sYtCtoDOKs7yMozAaBw/exec</string>
+<key>URL</key><string>https://daegwang-form.github.io/bujang/app.html?clip=1</string>
 <key>PayloadDisplayName</key><string>대광 일정표</string>
 <key>PayloadDescription</key><string>홈 화면에 대광 일정표 아이콘을 추가합니다.</string>
 <key>PayloadIdentifier</key><string>kr.hs.daegwang.schedule.webclip</string>

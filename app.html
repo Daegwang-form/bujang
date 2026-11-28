@@ -19,7 +19,16 @@ var LOGIN = "https://accounts.google.com/AccountChooser?hd=daegwang.hs.kr&contin
 var fromIcon = window.navigator.standalone === true ||
   (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
   /[?&]go=1/.test(location.search);
-if (fromIcon && !/[?&]guide=1/.test(location.search)) location.replace(LOGIN);
+// 처음 한 번만 계정 선택 화면을 거치고, 그다음부터는 바로 일정으로 갑니다.
+var known = false;
+try { known = localStorage.getItem("dg_ok") === "1"; } catch (e) {}
+function launch(url) {
+  // 일정이 뜰 때까지 "여는 중" 화면을 보여 줍니다.
+  document.documentElement.className = "launch";
+  try { localStorage.setItem("dg_ok", "1"); } catch (e) {}
+  location.replace(url);
+}
+if (fromIcon && !/[?&]guide=1/.test(location.search)) launch(known ? APP : LOGIN);
 </script>
 <style>
 *{box-sizing:border-box}
@@ -42,9 +51,24 @@ ol{margin:0;padding:12px 16px 14px 36px}
 li{margin:5px 0}
 b{color:#1c6e3d}
 .tip{font-size:13.5px;color:#4c564f;margin:18px 2px 0}
+.tip a{color:#1c6e3d}
+.splash{display:none;position:fixed;inset:0;background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.splash img{width:96px;height:96px}
+.splash strong{font-size:22px}
+.splash span{color:#4c564f;font-size:15px}
+.spin{width:30px;height:30px;border:3px solid #dbe2dc;border-top-color:#2e9b58;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.launch main{display:none}
+.launch .splash{display:flex}
 </style>
 </head>
 <body>
+<div class="splash">
+  <img src="icon-192.png" alt="">
+  <strong>대광 일정표</strong>
+  <div class="spin"></div>
+  <span>일정을 여는 중입니다</span>
+</div>
 <main>
   <div class="head">
     <img src="icon-192.png" alt="">
@@ -85,10 +109,15 @@ b{color:#1c6e3d}
     </ol>
   </details>
 
-  <p class="tip">처음 열 때 구글 계정 선택 화면이 나오면 학교 계정을 고르면 됩니다. 보기 전용 화면이며, 일정은 자동으로 새로 고쳐지고 좌우로 밀어 주를 넘길 수 있습니다.</p>
+  <p class="tip">처음 열 때 구글 계정 선택 화면이 나오면 학교 계정을 고르면 됩니다. 보기 전용 화면이며, 일정은 자동으로 새로 고쳐지고 좌우로 밀어 주를 넘길 수 있습니다. 다른 계정으로 열려서 오류가 나오면 <a id="relogin" href="#">학교 계정 다시 선택</a>을 누르세요.</p>
 </main>
 <script>
-document.getElementById("open").href = LOGIN;
+var openBtn = document.getElementById("open");
+openBtn.href = known ? APP : LOGIN;
+openBtn.addEventListener("click", function (ev) { ev.preventDefault(); launch(known ? APP : LOGIN); });
+document.getElementById("relogin").href = LOGIN;
+// 뒤로 가기로 돌아왔을 때 "여는 중" 화면이 남지 않게 합니다.
+window.addEventListener("pageshow", function (ev) { if (ev.persisted) document.documentElement.className = ""; });
 var ua = navigator.userAgent || "";
 var which = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : /Android/.test(ua) ? "android" : "pc";
 document.getElementById(which).open = true;
